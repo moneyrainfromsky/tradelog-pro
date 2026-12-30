@@ -1,0 +1,19 @@
+name: Make Key
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if [ ! -f app.keystore ]; then
+            keytool -genkeypair -keystore app.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Trade Journal"
+            git config user.name github-actions
+            git config user.email actions@github.com
+            git add app.keystore
+            git commit -m "Add signing key"
+            git push
+          fi
+          keytool -list -v -keystore app.keystore -storepass android -alias androiddebugkey | grep "SHA1:" >> $GITHUB_STEP_SUMMARY
